@@ -25,32 +25,29 @@ o.append(f'<ellipse cx="{kx}" cy="{ky-6}" rx="320" ry="38" fill="#5A3324"/><elli
 # stream
 o.append(f'<path d="M{mx:.0f},{my:.0f} C{mx-4:.0f},{my+140:.0f} {kx+4},{ky-160} {kx+2},{ky-10}" stroke="{OIL}" stroke-width="16" fill="none" stroke-linecap="round"/>')
 o.append(f'<g transform="rotate({ang} {pcx} {pcy})">' + B.bottle(cx, top, BH, 1.0) + '</g>')
-# ---------- right column: copy + comparison ----------
+# ---------- right column: only about our bottle ----------
 X = 1120
-for k, ln in enumerate(['Round bottles are hard to grip.', 'Straight, boxy ones are awkward to tip.',
-                        'Ours is a slanted rectangle, so your', 'grip settles naturally as you pour.']):
-    T(X, 450 + k * 62, ln, 44, BR if k < 2 else BR, 500, 'Barlow')
-T(X, 730, 'Our customers say it just feels easier.', 46, GOLD, 700)
-o.append(f'<rect x="{X-40}" y="820" width="840" height="430" rx="26" fill="{BOX}"/>')
-def mini(x, y, kind):
-    s = f'fill="none" stroke="{BR}" stroke-width="6" stroke-linejoin="round"'
-    o.append(f'<rect x="{x-14}" y="{y-120}" width="28" height="26" rx="4" fill="{BR}"/>')
-    if kind == 'round':
-        o.append(f'<path d="M{x-12},{y-94} L{x-12},{y-70} C{x-60},{y-58} {x-62},{y+70} {x},{y+72} C{x+62},{y+70} {x+60},{y-58} {x+12},{y-70} L{x+12},{y-94}" {s}/>')
-    elif kind == 'boxy':
-        o.append(f'<path d="M{x-12},{y-94} L{x-12},{y-70} L{x-48},{y-46} L{x-48},{y+72} L{x+48},{y+72} L{x+48},{y-46} L{x+12},{y-70} L{x+12},{y-94}" {s}/>')
-    else:
-        o.append(f'<path d="M{x-12},{y-94} L{x-12},{y-70} L{x-40},{y-48} L{x-54},{y+72} L{x+54},{y+72} L{x+40},{y-48} L{x+12},{y-70} L{x+12},{y-94}" fill="{OIL}" stroke="{BR}" stroke-width="6" stroke-linejoin="round"/>')
-        o.append(f'<rect x="{x-50}" y="{y-10}" width="100" height="44" fill="{BR}"/>')
-rows = [('round', 'Round', 'Harder to grip'), ('boxy', 'Boxy', 'Harder to tip'), ('slant', 'Groundly', 'Easy to hold &amp; pour')]
-for k, (kind, a, b) in enumerate(rows):
-    y = 960 + k * 160 if False else 950
-    x = X + 110 + k * 275
-    mini(x, y, kind)
-    T(x, y + 150, a, 46, GOLD if kind == 'slant' else BR, 700, anchor='middle')
-    T(x, y + 200, b, 30, '#6A4A3A', 500, 'Barlow', anchor='middle')
+for k, ln in enumerate(['We designed our bottle around', 'the moment you pour.', 'A slanted rectangle, so your hand', 'finds its grip naturally as you tip it.']):
+    T(X, 450 + k * 62, ln, 44, BR, 500, 'Barlow')
+o.append(f'<rect x="{X-40}" y="760" width="840" height="560" rx="26" fill="{BOX}"/>')
+def ic(kind, x, y):
+    s_ = f'fill="none" stroke="{BR}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"'
+    o.append(f'<circle cx="{x}" cy="{y}" r="52" fill="{C}"/>')
     if kind == 'slant':
-        o.append(f'<circle cx="{x+62}" cy="{y-92}" r="26" fill="{GOLD}"/><path d="M{x+50},{y-92} l9,10 l16,-20" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>')
+        o.append(f'<path d="M{x-7},{y-36} L{x-7},{y-24} L{x-20},{y-14} L{x-27},{y+32} L{x+27},{y+32} L{x+20},{y-14} L{x+7},{y-24} L{x+7},{y-36} Z" fill="{OIL}" stroke="{BR}" stroke-width="5" stroke-linejoin="round"/>')
+        o.append(f'<path d="M{x-34},{y-10} L{x-40},{y+30} M{x+34},{y-10} L{x+40},{y+30}" stroke="{GOLD}" stroke-width="4" stroke-dasharray="3 7" stroke-linecap="round"/>')
+    elif kind == 'pour':
+        o.append(f'<path d="M0,-30 C8,-16 22,-2 22,10 C22,24 12,32 0,32 C-12,32 -22,24 -22,10 C-22,-2 -8,-16 0,-30 z" transform="translate({x},{y})" fill="{OIL}" stroke="{BR}" stroke-width="5"/>')
+    else:
+        o.append(f'<path d="M{x-24},{y+2} l15,16 l32,-36" fill="none" stroke="{BR}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>')
+rows = [('slant', 'Slanted sides', 'Your hand settles into the shape'),
+        ('pour', 'Easy to hold while pouring', 'Steady in the hand as you tip it'),
+        ('check', 'Tested in real kitchens', 'Our customers say it just feels easier')]
+for k, (kind, a1, a2) in enumerate(rows):
+    y = 860 + k * 175
+    ic(kind, X + 50, y)
+    T(X + 135, y - 6, a1, 48, BR, 700)
+    T(X + 135, y + 40, a2, 32, '#6A4A3A', 500, 'Barlow')
 o.append('</svg>')
 open('/home/claude/out/pour/body.svg', 'w').write(''.join(o))
 subprocess.run(['rsvg-convert', '/home/claude/out/pour/body.svg', '-o', '/home/claude/out/pour/body.png'], check=True)
