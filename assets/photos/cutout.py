@@ -17,7 +17,7 @@ x, y, cw, ch = cv2.boundingRect(c)
 full = np.zeros_like(m); cv2.drawContours(full, [c], -1, 255, -1)
 sat = cv2.cvtColor(im.astype(np.uint8), cv2.COLOR_RGB2HSV)[:, :, 1]
 low = y + int(ch * 0.9)
-full[low:][sat[low:] < 45] = 0
+full[low:][sat[low:] < int(sys.argv[3]) if len(sys.argv) > 3 else 45] = 0
 cs, _ = cv2.findContours(full, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE); c = max(cs, key=cv2.contourArea)
 full = np.zeros_like(m); cv2.drawContours(full, [c], -1, 255, -1)
 full = cv2.erode(full, np.ones((3, 3), np.uint8)); full = cv2.GaussianBlur(full, (5, 5), 0)
