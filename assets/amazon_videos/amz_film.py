@@ -65,7 +65,7 @@ def frame(t):
         if fade > 0: im = Image.blend(BG_B, BG_C, fade)
         h = 860 * (1 + 0.035 * eio(p)) * (1 - 0.18 * fade); cx = 1180 - 220 * fade; base = 1000 - 200 * fade
         k = int(min(4, tt // PT)); within = tt - k * PT
-        bottle(im, FRONT, cx, base, h, sheen=(within - 0.3) / 2.0 if k in (0, 3) else None)
+        bottle(im, FRONT, cx, base, h, sheen=(within - 0.35) / 1.8)
         if t < T_END:
             d = ImageDraw.Draw(im)
             for j in range(5): d.ellipse((172 + j * 28, 380, 181 + j * 28, 389), fill=GOLD if j == k else (125, 105, 120))
