@@ -1,6 +1,6 @@
 import sys, subprocess, numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageChops
-front_p, angle_p, lit, deep, out = sys.argv[1], sys.argv[2], tuple(map(int, sys.argv[3].split(','))), tuple(map(int, sys.argv[4].split(','))), sys.argv[5]
+front_p, angle_p, lit, deep, out, PNAME = sys.argv[1], sys.argv[2], tuple(map(int, sys.argv[3].split(','))), tuple(map(int, sys.argv[4].split(','))), sys.argv[5], sys.argv[6]
 W, H, FPS = 1920, 1080, 30
 F = '/root/.fonts/'
 fB = lambda s: ImageFont.truetype(F + 'BarlowCondensed-Bold.ttf', s)
@@ -32,11 +32,11 @@ def spaced(d, x, y, s, font, fill, sp):
     for c in s: d.text((x, y), c, font=font, fill=fill, anchor='ls'); x += d.textlength(c, font=font) + sp
 def lines(im, t, st, end, items, x=170):
     lay = Image.new('RGBA', im.size, (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
-    out = eio((t - end) / 0.45)
+    out = eio((t - end) / 0.6)
     for k, (kind, s, y) in enumerate(items):
-        al = ease((t - st - 0.18 * k) / 0.55) * (1 - out)
+        al = ease((t - st - 0.3 * k) / 0.85) * (1 - out)
         if al <= 0: continue
-        dy = 26 * (1 - ease((t - st - 0.18 * k) / 0.55)) - 18 * out; A = int(255 * al)
+        dy = 26 * (1 - ease((t - st - 0.3 * k) / 0.85)) - 18 * out; A = int(255 * al)
         if kind == 'eyebrow': spaced(d, x, y + dy, s, fS(34), GOLD + (A,), 12)
         elif kind == 'title': d.text((x - 4, y + dy), s, font=fB(116), fill=CREAM + (A,), anchor='ls')
         elif kind == 'rule': d.rectangle((x, y, x + int(120 * al), y + 4), fill=GOLD + (A,))
@@ -47,14 +47,15 @@ POINTS = [('No heat.', None, 'Pressed slowly, at its own pace.'),
           ('Single seed.', None, 'One kind of seed in every bottle.'),
           ('Settled &', 'cloth-filtered.', 'Cleaned naturally, never refined.'),
           ('No chemicals.', 'No preservatives.', 'Just the oil, as pressed.')]
-T_OPEN, T_PT0, PT, T_END = 4.4, 4.6, 2.5, 4.6 + 5 * 2.5
-DUR = T_END + 5.0
+T_OPEN, T_PT0, PT = 5.6, 5.9, 3.4
+T_END = T_PT0 + 5 * PT
+DUR = T_END + 6.0
 def frame(t):
     if t < T_OPEN + 0.6:
         im = BG_A.copy(); p = t / (T_OPEN + 0.6)
         if t >= T_OPEN: im = Image.blend(BG_A, BG_B, eio((t - T_OPEN) / 0.6))
         fa = 1 - eio((t - T_OPEN) / 0.3)
-        if fa > 0: bottle(im, ANG, 1260 - 10 * eio(p), 1000, 880 * (1 + 0.04 * eio(p)), sheen=(t - 1.6) / 1.6, alpha=fa)
+        if fa > 0: bottle(im, ANG, 1260 - 10 * eio(p), 1000, 880 * (1 + 0.04 * eio(p)), sheen=(t - 2.0) / 2.2, alpha=fa)
         if t >= T_OPEN + 0.3: bottle(im, FRONT, 1180, 1000, 860 * (0.97 + 0.03 * eio((t - T_OPEN - 0.3) / 0.3)), alpha=eio((t - T_OPEN - 0.3) / 0.3))
         lines(im, t, 0.5, T_OPEN - 0.3, [('eyebrow', 'COLD-PRESSED', 420), ('title', 'Made the', 540), ('title', 'slow way.', 660), ('rule', '', 710)])
         return im
@@ -64,30 +65,41 @@ def frame(t):
         if fade > 0: im = Image.blend(BG_B, BG_C, fade)
         h = 860 * (1 + 0.035 * eio(p)) * (1 - 0.18 * fade); cx = 1180 - 220 * fade; base = 1000 - 200 * fade
         k = int(min(4, tt // PT)); within = tt - k * PT
-        bottle(im, FRONT, cx, base, h, sheen=(within - 0.2) / 1.4 if k in (0, 3) else None)
+        bottle(im, FRONT, cx, base, h, sheen=(within - 0.3) / 2.0 if k in (0, 3) else None)
         if t < T_END:
             d = ImageDraw.Draw(im)
             for j in range(5): d.ellipse((172 + j * 28, 380, 181 + j * 28, 389), fill=GOLD if j == k else (125, 105, 120))
-            a1, a2, sub = POINTS[k]; st = T_PT0 + k * PT; en = st + PT - 0.45
+            a1, a2, sub = POINTS[k]; st = T_PT0 + k * PT; en = st + PT - 0.6
             it = [('title', a1, 540)] + ([('title', a2, 656)] if a2 else []) + [('body', sub, 740 if a2 else 624)]
             lines(im, t, st + 0.1, en, it)
         return im
     im = BG_C.copy(); tt = t - T_END
-    bottle(im, FRONT, 960, 800, 705, sheen=(tt - 1.6) / 1.5)
-    al = ease((tt - 0.9) / 0.7)
+    bottle(im, FRONT, 960, 800, 705, sheen=(tt - 2.0) / 2.0)
+    al = ease((tt - 1.2) / 0.9)
     if al > 0:
         WM = Image.open('/home/claude/zipin/09_Logos/wordmark_cream.png').convert('RGBA'); ww = 420; wm = WM.resize((ww, int(WM.height * ww / WM.width)), Image.LANCZOS)
         wm.putalpha(wm.getchannel('A').point(lambda v: int(v * al))); im.alpha_composite(wm, ((W - ww) // 2, int(890 + 16 * (1 - al))))
-    a2 = ease((tt - 1.4) / 0.6)
+    a2 = ease((tt - 1.9) / 0.8)
     if a2 > 0:
         lay = Image.new('RGBA', im.size, (0, 0, 0, 0)); d = ImageDraw.Draw(lay); s = 'FOOD, UNTOUCHED.'; f = fS(30)
         tw = sum(d.textlength(c, font=f) + 11 for c in s) - 11; spaced(d, (W - tw) / 2, 1040, s, f, GOLD + (int(255 * a2),), 11); im.alpha_composite(lay)
     return im
+WMS = Image.open('/home/claude/zipin/09_Logos/wordmark_cream.png').convert('RGBA'); _w = 200; WMS = WMS.resize((_w, int(WMS.height * _w / WMS.width)), Image.LANCZOS)
+def corners(im, t):
+    a = ease((t - 0.3) / 0.9) * (1 - eio((t - T_END - 0.4) / 0.8))
+    if a <= 0: return
+    w = WMS.copy(); w.putalpha(w.getchannel('A').point(lambda v: int(v * a * 0.92))); im.alpha_composite(w, (80, 62))
+    lay = Image.new('RGBA', im.size, (0, 0, 0, 0)); d = ImageDraw.Draw(lay); f = fS(28); s_ = PNAME.upper()
+    tw = sum(d.textlength(c, font=f) + 8 for c in s_) - 8; spaced(d, W - 80 - tw, 100, s_, f, (228, 214, 190, int(235 * a)), 8)
+    im.alpha_composite(lay)
+_frame = frame
+def frame(t):
+    im = _frame(t); corners(im, t); return im
 p = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-',
                       '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', out], stdin=subprocess.PIPE)
 N = int(DUR * FPS)
 for i in range(N):
     f = frame(i / FPS).convert('RGB')
-    if i in (75, 136, 250, 325, 400, 475, 520, N - 1): f.save(f'/home/claude/out/_f{i}.jpg')
+    if i in (60, 200, 330, N - 120, N - 1): f.save(f'/home/claude/out/_f{i}.jpg')
     p.stdin.write(f.tobytes())
 p.stdin.close(); p.wait(); print('done', DUR)
