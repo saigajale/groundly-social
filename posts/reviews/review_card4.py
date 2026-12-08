@@ -28,7 +28,7 @@ head = rv.crop((0, 0, 560, 160)); line = rv.crop((0, 214, 2180, 295)); cut = 100
 l1 = line.crop((0, 0, cut, 40)); l2 = line.crop((cut + 5, 0, 2180, 40)); l3 = line.crop((0, 40, 200, 80))
 pad = 44; card_w = max(l1.width, l2.width, 560) + 2 * pad
 CARD = Image.new('RGB', (card_w, 160 + 30 + 48 * 3 + 2 * pad - 10), 'white'); CARD.paste(head, (pad, pad)); y = pad + 190
-for row in (l1, l2, l3): CARD.paste(row, (pad, y)); y += 48
+for row, dx in ((l1, 0), (l2, 14), (l3, 0)): CARD.paste(row, (pad + dx, y)); y += 48
 def card(im, cx, y, width):
     c = CARD.resize((width, int(CARD.height * width / CARD.width)), Image.LANCZOS).convert('RGBA')
     m = Image.new('L', c.size, 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, c.width - 1, c.height - 1), int(width * 0.018), fill=255); c.putalpha(m)
@@ -117,3 +117,22 @@ c = Image.new('RGB', (4 * 600 + 60, 1067), 'white')
 for i, im in enumerate([P, P2]): c.paste(im.convert('RGB').resize((600, 636)), (i * 620, 0))
 for i, im in enumerate([S, S2]): c.paste(im.convert('RGB').resize((600, 1067)), (1240 + i * 620, 0))
 c.save('/home/claude/out/_rev4.jpg')
+# ---- single post: quote + the actual review as proof ----
+def card_tilt(im, x, y, width, angle):
+    c = CARD.resize((width, int(CARD.height * width / CARD.width)), Image.LANCZOS).convert('RGBA')
+    m = Image.new('L', c.size, 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, c.width - 1, c.height - 1), 18, fill=255); c.putalpha(m)
+    c = c.rotate(angle, resample=Image.BICUBIC, expand=True)
+    sh = Image.new('RGBA', c.size, (15, 8, 14, 0)); sh.putalpha(c.getchannel('A').point(lambda v: int(v * 0.45)).filter(ImageFilter.GaussianBlur(18)))
+    im.alpha_composite(sh, (int(x + 6), int(y + 18))); im.alpha_composite(c, (int(x), int(y))); return c.height
+F1 = post_frame(); d = ImageDraw.Draw(F1)
+bottle(F1, 1610, 1880, 1420)
+x = 140; y = 470
+spaced(d, x, y, 'WHAT OUR CUSTOMERS SAY', fS(38), SAND, 11)
+d.text((x - 10, y + 210), '“', font=fB(280), fill=STAR, anchor='ls'); y += 330
+for ln in ['It really tastes as', 'cold pressed oil,', 'not only a claim.']:
+    d.text((x, y), ln, font=fB(150), fill=CREAM, anchor='ls'); y += 156
+ch = card_tilt(F1, x - 20, y + 30, 1120, 1.5)
+d = ImageDraw.Draw(F1); y = y + 30 + ch + 80
+d.text((x, y), 'White Sesame Oil  ·  Verified Amazon review', font=fR(34), fill=MUTC, anchor='ls')
+print('final ends', y)
+F1.convert('RGB').save('/home/claude/out/review/Review_Vivek_post_final.png')
