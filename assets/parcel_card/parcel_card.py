@@ -40,7 +40,12 @@ for i, ln in enumerate(wrap(d, body, fR(46), W - 2 * B - 260)):
     d.text((CX, 980 + i * 68), ln, font=fR(46), fill=SAND, anchor='ms')
 bx = (B + 110, 1250, W - B - 110, 1470); d.rounded_rectangle(bx, 26, outline=SAND, width=3)
 spaced(d, CX, 1325, 'HOW', fS(34), SAND, 12)
-d.text((CX, 1410), 'Your Orders  →  Write a product review', font=fS(52), fill=CREAM, anchor='ms')
+fh = fS(52); a, b = 'Your Orders', 'Write a product review'; gap = 110
+tw = d.textlength(a, font=fh) + gap + d.textlength(b, font=fh); x = CX - tw / 2
+d.text((x, 1410), a, font=fh, fill=CREAM, anchor='ls'); x += d.textlength(a, font=fh)
+ax0, ax1, ay = x + 26, x + gap - 26, 1392
+d.line([(ax0, ay), (ax1 - 10, ay)], fill=SAND, width=5); d.polygon([(ax1 + 4, ay), (ax1 - 16, ay - 13), (ax1 - 16, ay + 13)], fill=SAND)
+d.text((x + gap, 1410), b, font=fh, fill=CREAM, anchor='ls')
 wmc = fit('wordmark_cream.png', 330); bk.alpha_composite(wmc, (CX - 165, H - B - 230))
 d.text((CX, H - B - 80), 'With care, Team Groundly', font=fI(38), fill=SAND, anchor='ms')
 import os; os.makedirs('/home/claude/out/parcel', exist_ok=True)
