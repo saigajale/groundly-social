@@ -28,7 +28,7 @@ def block(d, cx, y0, scale=1.0):
     for k in range(5): star(d, cx + (k - 2) * int(70 * scale), y - int(18 * scale), int(28 * scale), STAR)
     y += int(90 * scale)
     d.text((cx, y), 'Vivek M.', font=fS(int(54 * scale)), fill=BROWN, anchor='ms'); y += int(56 * scale)
-    d.text((cx, y), 'Verified Amazon review', font=fR(int(36 * scale)), fill=MUT, anchor='ms')
+    d.text((cx, y), 'White Sesame Oil  ·  Verified Amazon review', font=fR(int(36 * scale)), fill=MUT, anchor='ms')
     return y
 # ---- feed card 2000x2120 in the page system ----
 page = Image.open('/home/claude/zipin/04_WhatsApp_Instagram_pages/01_Groundly.png').convert('RGB')
